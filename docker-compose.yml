@@ -34,6 +34,8 @@ services:
       - "3000:3000"
     volumes:
       - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./artifacts/grafana:/var/lib/grafana/dashboards:ro
     depends_on:
       - prometheus
     restart: unless-stopped

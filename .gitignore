@@ -7,3 +7,15 @@ venv/
 .DS_Store
 *.log
 *.csv
+data/raw/*
+data/processed/*
+data/results/*
+artifacts/figures/*
+artifacts/evidence/*
+artifacts/grafana/*.json
+!artifacts/grafana/*.json
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/results/.gitkeep
+!artifacts/figures/.gitkeep
+!artifacts/evidence/.gitkeep

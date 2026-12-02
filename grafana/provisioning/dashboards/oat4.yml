@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: OAT4
+    orgId: 1
+    folder: OAT 4 MecaniQA
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards

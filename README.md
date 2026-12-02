@@ -152,3 +152,60 @@ df_erro = fetch_series("sum(increase(mecaniqa_api_requests_error_total[1h]))", "
 df = pd.merge(df_sucesso, df_erro, on="timestamp", how="outer").sort_values("timestamp")
 df.to_csv("serie_temporal_3dias.csv", index=False)
 ```
+
+---
+
+## OAT 4 — execução e análise
+
+### Subir e verificar os serviços
+
+```bash
+docker compose up -d --build
+curl http://localhost:8000/health/
+curl http://localhost:8000/metrics
+```
+
+Abra `http://localhost:9090/targets` e confirme que o target `mecaniqa-django-api` está `UP`. Também é possível consultar `up{job="mecaniqa-django-api"}` no Prometheus. Grafana fica em `http://localhost:3000` (credenciais iniciais `admin` / `admin`). Os dashboards são provisionados automaticamente em **OAT 4 MecaniQA**. Os JSON importáveis estão em `artifacts/grafana/`.
+
+Mantenha tráfego durante o período de coleta. Em outro terminal, por exemplo:
+
+```bash
+python scripts/gerar_trafego.py --url http://localhost:8000
+```
+
+### Coletar até 72 horas
+
+Instale as dependências de análise:
+
+```bash
+python -m pip install -r analysis/requirements.txt
+```
+
+Para coletar a janela mais recente (padrão: 72 horas, passo de 1 hora):
+
+```bash
+python analysis/collect_prometheus.py
+```
+
+URL, datas ISO 8601, passo e saída podem ser definidos com `--url`, `--start`, `--end`, `--step` e `--output`. O coletor avisa se a cobertura for menor que 72 horas. A consulta cobre o histórico retido pelo Prometheus; os containers e o tráfego precisam permanecer ativos para uma série representativa. O arquivo bruto não deve ser tratado como evidência completa até sua cobertura real ser verificada.
+
+### Preparar e executar modelos
+
+Com o CSV bruto disponível:
+
+```bash
+python analysis/prepare_data.py --input data/raw/serie_temporal_3dias.csv
+python analysis/run_pipeline.py --data data/raw/serie_temporal_3dias.csv
+```
+
+O pipeline também pode coletar quando o arquivo de destino ainda não existe:
+
+```bash
+python analysis/run_pipeline.py --collect
+```
+
+Ele recusa sobrescrever uma coleta existente. As saídas ficam em `data/processed/`, `data/results/` e `artifacts/figures/`. Dados coletados e resultados CSV permanecem fora do Git por `.gitignore`. O relatório de apresentação está em `docs/OAT4_RELATORIO.md`; resultados só são preenchidos após execução com dados coletados.
+
+### Dashboards importáveis
+
+Os arquivos `artifacts/grafana/sucessos.json` e `artifacts/grafana/erros.json` podem ser importados em **Dashboards → New → Import**. A configuração do datasource provisionado usa Prometheus local do Compose.
